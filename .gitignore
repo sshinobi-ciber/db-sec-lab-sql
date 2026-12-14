@@ -1,0 +1,24 @@
+# Entorno virtual de Python
+.venv/
+__pycache__/
+*.pyc
+
+# Certificado y clave privada: se generan con openssl (ver README)
+certs/*
+!certs/.gitkeep
+
+# Backups: contienen los datos (tarjetas de prueba incluidas)
+backups/*
+!backups/.gitkeep
+
+# Capturas y documentos del informe
+*.png
+*.jpg
+*.jpeg
+*.pdf
+*.docx
+
+# Varios
+*.log
+.env
+.DS_Store

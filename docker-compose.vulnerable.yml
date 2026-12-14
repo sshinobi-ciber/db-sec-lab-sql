@@ -1,0 +1,33 @@
+# Fase 0: entorno INSEGURO a propósito. Solo para laboratorio.
+# Uso: docker compose -f docker-compose.vulnerable.yml up -d --build
+name: db-sec-lab-vulnerable
+
+services:
+  postgres:
+    # Misma imagen con pgaudit que el entorno final, porque init_postgres.sql crea la
+    # extensión. Aquí no se configura pgaudit.log, así que no se audita nada.
+    build: ./postgres
+    command: ["postgres", "-c", "shared_preload_libraries=pgaudit"]
+    ports: ["5432:5432"]                    # ❌ INSEGURO: publicado en 0.0.0.0
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_HOST_AUTH_METHOD: trust      # ❌ INSEGURO: sin contraseña
+      POSTGRES_DB: postgres
+    volumes:
+      - ./init_postgres.sql:/docker-entrypoint-initdb.d/init_postgres.sql:ro
+      - pgdata:/var/lib/postgresql/data
+
+  mysql:
+    image: mysql:8
+    ports: ["3306:3306"]                    # ❌ INSEGURO: publicado en 0.0.0.0
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"     # ❌ INSEGURO: root sin contraseña
+      MYSQL_DATABASE: tienda
+    volumes:
+      - ./init_mysql.sql:/docker-entrypoint-initdb.d/init_mysql.sql:ro
+      - mysqldata:/var/lib/mysql
+
+volumes:
+  pgdata:
+  mysqldata:
